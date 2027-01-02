@@ -27,61 +27,83 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+<<<<<<< before updating
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: 3.15.3
       - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
+=======
+      - uses: j178/prek-action@4e14d07f9231acabce116ccfca13b13dd9755ece # v3.0.0
+>>>>>>> after updating
   test:
     name: Run approval tests
     needs: should-run
     if: fromJSON(needs.should-run.outputs.should-run)
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+<<<<<<< before updating
     env:
       # renovate: datasource=pypi depName=copier
       COPIER_VERSION: 9.19.3
       # renovate: datasource=pypi depName=texttest
       TEXTTEST_VERSION: 4.5.0
+=======
+>>>>>>> after updating
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0      # `copier` prefers full-history clones
           submodules: true
+<<<<<<< before updating
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Debug on runner (When re-run with "Enable debug logging" checked)
         if: runner.debug
         uses: mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113 # v3.24
+=======
+      - uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+      - name: Debug on runner (When re-run with "Enable debug logging" checked)
+        if: runner.debug
+        uses: owenthereal/action-upterm@b9dfa526f890bbd5162d781f8d9c69b97731d73d # v2.7.0
+>>>>>>> after updating
         with:
           detached: true
-      - name: Install test dependencies
-        run: |
-          pipx install --python $(which python) copier==$COPIER_VERSION
-          pipx install --python $(which python) texttest==$TEXTTEST_VERSION
+          limit-access-to-actor: true
       - name: Run `texttest`
-        run: texttest -b
+        run: uv run texttest -b
   results:
-    name: Collect results
+    name: Collect${{ github.event_name == 'push' && ' push' || '' }} results
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
       checks: read
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: poseidon/wait-for-status-checks@e7e24423722c5b8e97a6dd5848827d2a412f812d # v0.7.0
         with:
-          ignore: Collect results
+          ignore: >
+            Collect results,
+            Collect push results,
           token: ${{ secrets.GITHUB_TOKEN }}
+<<<<<<< before updating
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker://ghcr.io/codfish/semantic-release-action@sha256:c6a4e05d93f73f2870887434c1286df7a23a55770be16cb826b6e2432f92e650 # v5.0.0
+=======
+  release:
+    name: Release
+    needs:
+      - results
+    # Only run on branch refs, which is a requirement of PSR
+    if: startsWith(github.ref, 'refs/heads/')
+    permissions:
+      contents: write
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: release
+        uses: python-semantic-release/python-semantic-release@b700dbeb1f431a0fcc30a79f3f0869407fe07278 # v10.7.0
+>>>>>>> after updating
         with:
-          plugins: |
-            [ "@semantic-release/commit-analyzer",
-              "@semantic-release/release-notes-generator",
-              "@semantic-release/github"
-            ]
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          changelog: false
+          github_token: ${{ secrets.GITHUB_TOKEN }}
